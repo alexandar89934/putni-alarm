@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PutniAlarm – Praćenje zaduženja vozila</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <button id="btn-logout" class="btn-logout" style="display:none" title="Odjava">⏻ Odjava</button>
+      <div class="logo"><span class="logo-badge">🚨 Putni Alarm</span></div>
+      <p class="tagline">Bolje da saznate od nas, nego od izvršitelja.</p>
+    </div>
+  </header>
+
+  <main>
+
+    <div id="odjava-banner" class="banner success" style="display:none">
+      Uspešno ste se odjavili. Nećete više primati obaveštenja.
+    </div>
+
+    <!-- HOME VIEW -->
+    <div id="home-view">
+
+      <section class="info-cards">
+        <div class="card">
+          <span class="icon">🏔️</span>
+          <strong>Nacionalni parkovi</strong>
+          <span>Fruška Gora, Kopaonik i drugi</span>
+        </div>
+        <div class="card">
+          <span class="icon">🅿️</span>
+          <strong>Parking servisi</strong>
+          <span>Novi Sad, Beograd, Niš</span>
+        </div>
+        <div class="card">
+          <span class="icon">📲</span>
+          <strong>Viber / Email</strong>
+          <span>Vi birate kanal obaveštavanja</span>
+        </div>
+      </section>
+
+      <!-- Proverite odmah -->
+      <section class="quick-check-section">
+        <h2>Proverite odmah</h2>
+        <div class="quick-check-row">
+          <input type="text" id="quick-plate" class="plate-input"
+            placeholder="Unesite tablicu, npr. BG123AB" maxlength="10" autocomplete="off" />
+          <button id="quick-check-btn" class="btn-check">Provjeri</button>
+        </div>
+        <div id="quick-results" style="display:none">
+          <div id="quick-results-inner"></div>
+        </div>
+      </section>
+
+      <!-- Login -->
+      <section class="auth-section">
+        <h2>Prijava</h2>
+        <form id="login-form" novalidate>
+          <div class="field-group">
+            <label for="login-email">Email adresa</label>
+            <input type="email" id="login-email" placeholder="vase@email.com" required />
+          </div>
+          <div class="field-group">
+            <label for="login-password">Lozinka</label>
+            <input type="password" id="login-password" placeholder="Vaša lozinka" required />
+          </div>
+          <div id="login-error" class="error-msg" style="display:none"></div>
+          <button type="submit" class="btn-primary" id="login-btn">Prijavi se</button>
+        </form>
+
+        <div class="register-toggle">
+          <button type="button" id="btn-show-register" class="btn-register-toggle">
+            Registrujte se za besplatna obaveštenja
+          </button>
+        </div>
+      </section>
+
+      <!-- Registracija (skrivena) -->
+      <section class="form-section" id="form-section" style="display:none">
+        <div class="form-section-header">
+          <h2>Registracija</h2>
+          <button type="button" id="btn-hide-register" class="btn-link-muted">✕ Zatvori</button>
+        </div>
+
+        <form id="subscribe-form" novalidate>
+
+          <div class="field-group">
+            <label>Registarska tablica(e)</label>
+            <div id="plates-container">
+              <div class="plate-row">
+                <input type="text" class="plate-input" placeholder="npr. BG123AB" maxlength="10" required />
+              </div>
+            </div>
+            <button type="button" id="add-plate-btn" class="btn-secondary">+ Dodaj tablicu</button>
+          </div>
+
+          <div class="field-group">
+            <label>Način obaveštavanja</label>
+            <div class="checkbox-row">
+              <label><input type="checkbox" name="notifyViber" id="notifyViber" /> Viber</label>
+              <label><input type="checkbox" name="notifyEmail" id="notifyEmail" /> Email</label>
+            </div>
+          </div>
+
+          <div class="field-group" id="phone-group" style="display:none">
+            <label for="phone">Broj telefona</label>
+            <input type="tel" id="phone" name="phone" placeholder="+381601234567" />
+          </div>
+
+          <div class="field-group">
+            <label for="email">Email adresa <span class="required">*</span></label>
+            <input type="email" id="email" name="email" placeholder="vase@email.com" required />
+          </div>
+
+          <div class="field-group">
+            <label for="password">Lozinka <span class="required">*</span></label>
+            <input type="password" id="password" name="password" placeholder="Najmanje 8 karaktera" required />
+            <small class="field-hint">Koristite ovo za prijavu i upravljanje vašim tablicama.</small>
+          </div>
+
+          <div class="field-group consent-group">
+            <label class="consent-label">
+              <input type="checkbox" id="consent" required />
+              Slažem se da PutniAlarm periodično proverava zaduženja za moja vozila u moje ime
+              i da mi šalje obaveštenja. Tablice i kontakt čuvaju se isključivo u svrhu ove usluge.
+              <a href="#" class="privacy-link">Politika privatnosti</a>
+            </label>
+          </div>
+
+          <div id="form-error" class="error-msg" style="display:none"></div>
+
+          <button type="submit" class="btn-primary" id="submit-btn">
+            Aktiviraj besplatna obaveštenja
+          </button>
+        </form>
+      </section>
+
+    </div><!-- /home-view -->
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view" style="display:none">
+      <section class="dashboard-section">
+        <div class="dashboard-header">
+          <h2>Moje tablice</h2>
+        </div>
+        <div id="dashboard-content">
+          <div class="check-loading"><div class="spinner"></div> Učitavanje...</div>
+        </div>
+
+        <div class="dashboard-actions">
+          <button id="btn-check-all" class="btn-primary" style="margin-top:0">
+            🔍 Proveri sve tablice sada
+          </button>
+          <div id="check-all-status" class="check-all-status" style="display:none"></div>
+        </div>
+
+        <div class="add-plate-form">
+          <h3>Dodaj tablicu</h3>
+          <div class="add-plate-row">
+            <input type="text" id="new-plate-input" class="plate-input"
+              placeholder="npr. NS456CD" maxlength="10" autocomplete="off" />
+            <button id="btn-add-plate" class="btn-check">Dodaj</button>
+          </div>
+          <div id="add-plate-error" class="error-msg" style="display:none"></div>
+        </div>
+      </section>
+    </div><!-- /dashboard-view -->
+
+  </main>
+
+  <footer>
+    <p>
+      PutniAlarm ne vrši naplatu. Sve uplate se vrše isključivo na zvaničnim portalima parkova i parking servisa.
+    </p>
+    <p class="sources">
+      Proveravamo: NP Fruška Gora · NP Kopaonik · NP Tara · JKP Parking Beograd · JKP Parking Novi Sad · JKP Parking Niš · Park4all (Subotica, Smederevo, Lebane, Zrenjanin, Požarevac)
+    </p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
